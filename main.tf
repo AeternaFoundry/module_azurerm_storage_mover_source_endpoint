@@ -7,5 +7,15 @@ resource "azurerm_storage_mover_source_endpoint" "storage_mover_source_endpoints
   description      = each.value.description
   export           = each.value.export
   nfs_version      = each.value.nfs_version
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
