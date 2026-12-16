@@ -41,6 +41,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_mover_source_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_mover_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_mover_source_endpoints : (
         length(v.host) > 0
       )
     ])
@@ -60,7 +68,7 @@ EOT
         v.nfs_version == null || (contains(["NFSauto", "NFSv4", "NFSv3"], v.nfs_version))
       )
     ])
-    error_message = "must be one of: NFSauto, NFSv4, NFSv3"
+    error_message = "must be one of: \"NFSauto\", \"NFSv4\", \"NFSv3\""
   }
   validation {
     condition = alltrue([
@@ -70,6 +78,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
